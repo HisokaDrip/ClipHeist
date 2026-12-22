@@ -7,6 +7,7 @@ const { cleanUrl, parseJson3, friendly } = await import("../lib/ytdlp.mjs");
 const { snap, pickBest, fromSignals, toLines, LENGTHS } = await import("../lib/moments.mjs");
 const { buildAss, groupWords, wrapHook, layoutFilter, pickLayout } = await import("../lib/render.mjs");
 const { excitement, findLag } = await import("../lib/audio.mjs");
+const { geminiBody, readLook } = await import("../lib/ai.mjs");
 const W = (s, e, w = "hey") => ({ s, e, w });
 
 test("times", () => { assert.equal(parseTime("1:20:05"), 4805); assert.equal(parseTime("90:00"), 5400); assert.equal(parseTime(""), null); assert.throws(() => parseTime("abc")); });
@@ -50,4 +51,10 @@ test("silent credits lose to speech", () => {
   const db = Array.from({ length: 1200 }, (_, i) => (i > 1000 ? -10 : -30)), words = Array.from({ length: 500 }, (_, i) => W(100 + i * 0.4, 100.3 + i * 0.4));
   const [m] = fromSignals({ ex: excitement(db), step: 0.5, heatmap: null, words, title: "x", lo: 0, hi: 600, len: LENGTHS.short, count: 1 });
   assert.ok(m.start >= 80 && m.end <= 320, JSON.stringify(m));
+});
+test("gemini request and facecam box", () => {
+  const b = geminiBody({ system: "s", content: [{ type: "image", source: { media_type: "image/jpeg", data: "QQ" } }, { type: "text", text: "t" }], schema: { type: "object" } });
+  assert.equal(b.contents[0].parts[0].inline_data.mime_type, "image/jpeg"); assert.equal(b.generationConfig.responseFormat.text.mimeType, "APPLICATION_JSON");
+  const l = readLook({ facecam: true, xmin: 20, ymin: 660, xmax: 260, ymax: 980, focusX: 400 }); assert.ok(Math.abs(l.cam.w - 0.24) < 1e-9); assert.equal(l.focusX, 0.4);
+  assert.equal(readLook({ facecam: true, xmin: 0, ymin: 0, xmax: 1000, ymax: 1000 }).cam, null);
 });

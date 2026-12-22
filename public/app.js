@@ -215,7 +215,7 @@ function openSettings(to) {
       <li>In that use case's permissions, add <b>instagram_basic</b>, <b>instagram_content_publish</b>, <b>pages_show_list</b>, <b>pages_read_engagement</b> and <b>business_management</b>.</li>
       <li>Leave the app in <b>Development</b> mode. If it asks for a redirect address, use <code>${esc(S.redirects.instagram)}</code></li>
       <li>Under <b>App settings, Basic</b>, copy the App ID and App secret here.</li>`, key("metaAppId", "App ID") + key("metaAppSecret", "App secret"))}
-    <section id="set-ai"><h3>AI keys</h3><p class="hint">Claude picks the moments. Deepgram writes the captions; without it, YouTube's own captions are used.</p>${key("anthropicKey", "Claude")}${key("deepgramKey", "Deepgram")}</section>
+    <section id="set-ai"><h3>AI keys</h3><p class="hint">One of Gemini or Claude picks the moments and writes the titles. Gemini is used first when both are saved.</p>${key("geminiKey", "Gemini (free)")}<small class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>, no card needed. On the free plan Google may use what's sent to improve its products.</small>${key("anthropicKey", "Claude (paid)")}${key("deepgramKey", "Deepgram, for captions")}<small class="hint">Without Deepgram, YouTube's own captions are used.</small></section>
     <section><h3>New clips</h3>
       <div class="two"><label class="field"><span>Captions</span><select name="caps">${sel(P.captions ? P.captionStyle : "off", [["bold", "Bold"], ["tall", "Tall"], ["comic", "Comic"], ["off", "Off"]])}</select></label>
       <label class="field"><span>Framing</span><select name="layout">${sel(P.layout, [["auto", "Pick for me"], ["split", "Facecam on top"], ["fill", "Fill the screen"], ["fit", "Whole picture"]])}</select></label></div>
@@ -230,7 +230,7 @@ function openSettings(to) {
     const f = e.target, body = { prefs: { captions: f.caps.value !== "off", captionStyle: f.caps.value === "off" ? P.captionStyle : f.caps.value, layout: f.layout.value, hook: f.hook.checked, credit: f.credit.checked, romanize: f.romanize.checked } };
     let added = null;
     for (const k of Object.keys(S.keys)) if (f[k]?.value.trim()) { body[k] = f[k].value.trim(); if (/^youtube/.test(k)) added = "youtube"; if (/^meta/.test(k)) added = "instagram"; }
-    try { await api("POST", "settings", body); S = await api("GET", "state"); draw(); s.close(); toast("Saved"); if (added) openSettings(added); } catch (x) { $(".error:last-of-type", f).textContent = x.message; }
+    try { await api("POST", "settings", body); S = await api("GET", "state"); draw(); s.close(); toast("Saved"); if (added) openSettings(added); } catch (x) { $(".in > .error", s).textContent = x.message; }
   };
 }
 

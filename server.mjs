@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { bus, changed, findClip, importOldKeys, newId, projectDir, projectFile, projects, ROOT, saveSettings, settings } from "./lib/store.mjs";
 import { addClip, createFromFile, createFromLink, dropClip, dropProject, editClip, repick, resume, retry } from "./lib/pipeline.mjs";
 import { disconnect, instagramFinish, instagramStart, postClip, youtubeFinish, youtubeStart } from "./lib/social.mjs";
+import { checkKey } from "./lib/ai.mjs";
 import { killAll } from "./lib/run.mjs";
 import { STYLES } from "./lib/render.mjs";
 import { LENGTHS } from "./lib/moments.mjs";
@@ -14,7 +15,7 @@ const PORT = Number(process.env.PORT) || 4700;
 const ORIGIN = `http://localhost:${PORT}`;
 const PUBLIC = path.join(ROOT, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".mp4": "video/mp4", ".jpg": "image/jpeg" };
-const KEYS = ["anthropicKey", "deepgramKey", "youtubeClientId", "youtubeClientSecret", "metaAppId", "metaAppSecret"];
+const KEYS = ["geminiKey", "anthropicKey", "deepgramKey", "youtubeClientId", "youtubeClientSecret", "metaAppId", "metaAppSecret"];
 
 function state() {
   return {
@@ -119,6 +120,7 @@ async function route(req, res) {
   if (b === "accounts" && c && M === "DELETE") { disconnect(c); return send(res, 200, {}); }
   if (b === "settings" && M === "POST") {
     const body = await readBody(req);
+    for (const k of ["geminiKey", "anthropicKey"]) if (typeof body[k] === "string" && body[k].trim()) { const bad = await checkKey(k, body[k].trim()); if (bad) throw new Error(bad); }
     for (const k of KEYS) if (typeof body[k] === "string" && body[k].trim()) settings[k] = body[k].trim().slice(0, 500);
     for (const k of Array.isArray(body.clear) ? body.clear : []) if (KEYS.includes(k)) settings[k] = "";
     const pr = body.prefs ?? {}, P = settings.prefs;
