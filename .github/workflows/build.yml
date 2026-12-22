@@ -25,4 +25,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/ClipHeist.exe --title "ClipHeist ${{ github.ref_name }}" --notes "Download ClipHeist.exe and double-click it. The README has the install steps."
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          gh release view "$TAG" || gh release create "$TAG" --title "ClipHeist $TAG" --notes "Download ClipHeist.exe and double-click it. The README has the install steps."
+          gh release upload "$TAG" dist/ClipHeist.exe --clobber

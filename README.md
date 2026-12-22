@@ -90,7 +90,7 @@ npm test
 npm run build
 ```
 
-`npm run build` makes `dist/ClipHeist.exe`. Pushing a tag like `v2.0.1` builds it on GitHub and publishes a release.
+`npm run build` makes `dist/ClipHeist.exe`. Publish a release with a tag like `v2.0.1` and GitHub builds the .exe and adds it.
 
 ## Credits
 
