@@ -1,1 +1,21 @@
-{ "name": "clipheist-clipper", "version": "2.0.0", "private": true, "type": "module", "scripts": { "start": "node server.mjs", "test": "node --test" }, "engines": { "node": ">=20" } }
+{
+  "name": "clipheist",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Paste a video link, get vertical clips with captions, post them to YouTube Shorts and Instagram Reels.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "build": "node build/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pe-library": "^2.0.3",
+    "postject": "^1.0.0-alpha.6",
+    "resedit": "^3.1.1"
+  }
+}

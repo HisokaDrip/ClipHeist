@@ -12,7 +12,7 @@ let S = null, first = true;
 async function api(method, path, body) {
   let r;
   try { r = await fetch(`/api/${path}`, { method, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) }); }
-  catch { throw new Error("ClipHeist isn't running. Open it again with Start Clipper."); }
+  catch { throw new Error("ClipHeist isn't running. Open ClipHeist again."); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error ?? "Something went wrong.");
   return j;

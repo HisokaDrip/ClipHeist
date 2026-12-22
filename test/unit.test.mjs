@@ -58,3 +58,7 @@ test("gemini request and facecam box", () => {
   const l = readLook({ facecam: true, xmin: 20, ymin: 660, xmax: 260, ymax: 980, focusX: 400 }); assert.ok(Math.abs(l.cam.w - 0.24) < 1e-9); assert.equal(l.focusX, 0.4);
   assert.equal(readLook({ facecam: true, xmin: 0, ymin: 0, xmax: 1000, ymax: 1000 }).cam, null);
 });
+test("published checksums are read", async () => {
+  const { findHash } = await import("../lib/setup.mjs"); const h = "a".repeat(64), k = "b".repeat(64);
+  assert.equal(findHash(`${h}  yt-dlp\n${k}  yt-dlp.exe\n`, "yt-dlp.exe"), k); assert.equal(findHash(`Algorithm : SHA256\nHash      : ${h.toUpperCase()}\n`, "deno.zip"), h); assert.equal(findHash("nope", "x"), "");
+});

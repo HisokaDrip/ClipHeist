@@ -3,14 +3,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { spawn } from "node:child_process";
-import { bus, changed, findClip, importOldKeys, newId, projectDir, projectFile, projects, ROOT, saveSettings, settings } from "./lib/store.mjs";
+import { bus, changed, DATA, findClip, newId, projectDir, projectFile, projects, ROOT, saveSettings, settings } from "./lib/store.mjs";
 import { addClip, createFromFile, createFromLink, dropClip, dropProject, editClip, repick, resume, retry } from "./lib/pipeline.mjs";
 import { disconnect, instagramFinish, instagramStart, postClip, youtubeFinish, youtubeStart } from "./lib/social.mjs";
 import { checkKey } from "./lib/ai.mjs";
+import { getTools } from "./lib/setup.mjs";
+import { isExe } from "./lib/paths.mjs";
 import { killAll } from "./lib/run.mjs";
 import { STYLES } from "./lib/render.mjs";
 import { LENGTHS } from "./lib/moments.mjs";
 
+// keep a copy of what the window shows, for when something goes wrong
+const LOG = path.join(DATA, "log.txt");
+try { if (fs.statSync(LOG).size > 2e6) fs.renameSync(LOG, `${LOG}.old`); } catch {}
+for (const k of ["log", "error"]) {
+  const show = console[k].bind(console);
+  console[k] = (...a) => { show(...a); try { fs.appendFileSync(LOG, `${new Date().toLocaleTimeString("en-GB")} ${a.map((x) => (x instanceof Error ? x.stack : String(x))).join(" ")}\n`); } catch {} };
+}
 const PORT = Number(process.env.PORT) || 4700;
 const ORIGIN = `http://localhost:${PORT}`;
 const PUBLIC = path.join(ROOT, "public");
@@ -138,17 +147,24 @@ async function route(req, res) {
 const server = http.createServer((req, res) => { route(req, res).catch((e) => { if (!res.headersSent) send(res, 400, { error: e.message || "Something went wrong." }); else res.end(); }); });
 server.requestTimeout = 0;
 const open = () => { if (!process.argv.includes("--no-open") && process.platform === "win32") spawn("cmd", ["/c", "start", "", ORIGIN], { detached: true, windowsHide: true, stdio: "ignore" }).unref(); };
-server.on("error", async (e) => {
-  if (e.code !== "EADDRINUSE") throw e;
-  const mine = await fetch(`${ORIGIN}/api/state`).then((r) => r.json()).then((j) => !!j.prefs).catch(() => false);
-  console.log(mine ? "ClipHeist is already running. Opening it." : `Something else is using port ${PORT}. Close it and try again.`);
-  if (mine) open();
-  process.exit(mine ? 0 : 1);
-});
-server.listen(PORT, "127.0.0.1", () => {
-  if (importOldKeys()) console.log("Carried over your API keys from the earlier ClipHeist.");
-  console.log(`\n  ClipHeist is running at ${ORIGIN}\n  Keep this window open while you use it.\n`);
-  resume(); open(); changed();
-});
+const alreadyOpen = () => fetch(`${ORIGIN}/api/state`, { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).then((j) => !!j.prefs).catch(() => false);
+/** Keep the window up so the message can be read. */
+function giveUp(message) {
+  console.error(`\n  ${message}`);
+  if (!isExe || !process.stdin.isTTY) process.exit(1);
+  console.log("\n  Press Enter to close.");
+  process.stdin.resume().once("data", () => process.exit(1));
+}
+server.on("error", (e) => giveUp(e.code === "EADDRINUSE" ? `Something else is using port ${PORT}. Close it, then open ClipHeist again.` : e.message));
+async function start() {
+  process.title = "ClipHeist";
+  if (await alreadyOpen()) { console.log("ClipHeist is already running. Opening it."); open(); setTimeout(() => process.exit(0), 500); return; }
+  await getTools();
+  server.listen(PORT, "127.0.0.1", () => {
+    console.log(`\n  ClipHeist is running at ${ORIGIN}\n  Keep this window open while you use it. Close it to quit.\n`);
+    resume(); open(); changed();
+  });
+}
+start().catch((e) => giveUp(e.message));
 for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => { killAll(); process.exit(0); });
 process.on("unhandledRejection", (e) => console.error("unexpected:", e));
