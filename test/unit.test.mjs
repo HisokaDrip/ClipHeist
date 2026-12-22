@@ -46,3 +46,8 @@ test("framing", () => {
   assert.equal(pickLayout("auto", { cam: { x: 0 } }), "split"); assert.equal(pickLayout("split", { cam: null }), "fill"); assert.equal(pickLayout("auto", null), "fill");
   assert.match(layoutFilter("split", { cam: { x: 0, y: 0.7, w: 0.2, h: 0.3 } }, 1920, 1080), /vstack/); assert.match(layoutFilter("fill", { focusX: 1 }, 1920, 1080), /crop=608:1080:1312:0/);
 });
+test("silent credits lose to speech", () => {
+  const db = Array.from({ length: 1200 }, (_, i) => (i > 1000 ? -10 : -30)), words = Array.from({ length: 500 }, (_, i) => W(100 + i * 0.4, 100.3 + i * 0.4));
+  const [m] = fromSignals({ ex: excitement(db), step: 0.5, heatmap: null, words, title: "x", lo: 0, hi: 600, len: LENGTHS.short, count: 1 });
+  assert.ok(m.start >= 80 && m.end <= 320, JSON.stringify(m));
+});
