@@ -4,7 +4,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { spawn } from "node:child_process";
 import { bus, changed, findClip, importOldKeys, newId, projectDir, projectFile, projects, ROOT, saveSettings, settings } from "./lib/store.mjs";
-import { addClip, createFromFile, createFromLink, dropClip, dropProject, editClip, resume, retry } from "./lib/pipeline.mjs";
+import { addClip, createFromFile, createFromLink, dropClip, dropProject, editClip, repick, resume, retry } from "./lib/pipeline.mjs";
 import { disconnect, instagramFinish, instagramStart, postClip, youtubeFinish, youtubeStart } from "./lib/social.mjs";
 import { killAll } from "./lib/run.mjs";
 import { STYLES } from "./lib/render.mjs";
@@ -92,6 +92,7 @@ async function route(req, res) {
     if (M === "POST" && !c) return send(res, 200, { id: createFromLink(await readBody(req)).id });
     if (M === "DELETE" && c) { dropProject(c); return send(res, 200, {}); }
     if (M === "POST" && d === "retry") { retry(c); return send(res, 200, {}); }
+    if (M === "POST" && d === "repick") { repick(c); return send(res, 200, {}); }
     if (M === "POST" && d === "clips") return send(res, 200, { id: addClip(c, await readBody(req)).id });
   }
   if (b === "upload" && M === "POST") {

@@ -145,3 +145,4 @@ dialog[open] { animation: rise .2s cubic-bezier(.2,.8,.2,1); }
   .side { max-height: none; padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+.warn { margin-top: 16px; padding: 11px 15px; border-radius: 10px; background: #3b3320; color: #f6e3b0; font-size: 14px; max-width: 80ch; }

@@ -78,8 +78,9 @@ function head(p) {
   const left = p.clips.filter((c) => ["waiting", "making"].includes(c.status)).length;
   const sub = [p.channel, p.duration ? clock(p.duration) : "", p.status === "done" ? (left ? `${ready} of ${p.clips.length} clips ready` : `${p.clips.length} ${p.clips.length === 1 ? "clip" : "clips"}`) : ""].filter(Boolean).join(", ");
   return `<div class="p-head"><div><h2>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noreferrer" style="text-decoration:none">${esc(p.title || p.url)}</a>` : esc(p.title)}</h2><p>${esc(sub)}</p></div>
-    <div class="acts">${p.status === "done" ? `<button class="btn quiet small" data-do="add" data-p="${p.id}">Add a clip</button>` : ""}<button class="btn quiet small" data-do="remove" data-p="${p.id}">${p.status === "working" ? "Cancel" : "Remove"}</button></div></div>
+    <div class="acts">${p.status === "done" ? `<button class="btn quiet small" data-do="add" data-p="${p.id}">Add a clip</button><button class="btn quiet small" data-do="repick" data-p="${p.id}">Pick again</button>` : ""}<button class="btn quiet small" data-do="remove" data-p="${p.id}">${p.status === "working" ? "Cancel" : "Remove"}</button></div></div>
     ${p.strip && p.status !== "failed" ? strip(p) : ""}
+    ${p.notice && p.status === "done" ? `<p class="warn">${esc(p.notice)}</p>` : ""}
     ${p.status === "working" ? `<div class="work" role="status"><div><span>${esc(p.step)}</span><span>${p.pct}%</span></div><div class="bar"><i style="width:${p.pct}%"></i></div></div>` : ""}
     ${p.status === "failed" ? `<div class="work"><p class="error" style="margin-bottom:12px">${esc(p.error)}</p><button class="btn" data-do="retry" data-p="${p.id}">Try again</button></div>` : ""}`;
 }
@@ -248,6 +249,7 @@ document.addEventListener("click", (e) => {
   if (d.do === "retry") attempt(() => api("POST", `projects/${d.p}/retry`));
   if (d.do === "again") attempt(() => api("PATCH", `clips/${d.c}`, { again: true }));
   if (d.do === "remove") ask("Remove this video?", "Its clips are deleted from this PC. Anything you already posted stays up.", "Remove").then((y) => y && attempt(() => api("DELETE", `projects/${d.p}`)));
+  if (d.do === "repick") ask("Pick the moments again?", "The current clips from this video are deleted and new ones are made. Anything you already posted stays up.", "Pick again").then((y) => y && attempt(() => api("POST", `projects/${d.p}/repick`)));
   if (d.do === "disconnect") attempt(() => api("DELETE", `accounts/${d.a}`));
   if (d.do === "drop") { const id = cur.id; ask("Delete this clip?", "It's deleted from this PC. Anything you already posted stays up.", "Delete").then((y) => y && attempt(async () => { await api("DELETE", `clips/${id}`); D.close(); })); }
   if (d.do === "add") addClip(d.p);
